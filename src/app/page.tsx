@@ -26,7 +26,22 @@ export default function Home() {
   }
 
   useEffect(() => {
-    fetchEntries();
+    let isMounted = true;
+
+    async function loadEntries() {
+      const res = await fetch("/api/entries");
+      if (res.ok) {
+        const data: Entry[] = await res.json();
+        if (isMounted) {
+          setEntries(data);
+        }
+      }
+    }
+
+    void loadEntries();
+    return () => {
+      isMounted = false;
+    };
   }, []);
 
   async function handleSubmit(e: React.FormEvent) {
